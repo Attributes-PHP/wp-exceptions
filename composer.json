@@ -26,12 +26,12 @@
     }
   },
   "require": {
-    "php": "^8.2"
+    "php": "^8.3"
   },
   "require-dev": {
     "mockery/mockery": "^1.6",
     "brain/monkey": "2.*",
-    "pestphp/pest": "^3.0",
+    "pestphp/pest": "^4.0",
     "yoast/phpunit-polyfills": "^1.1.5 || ^4.0",
     "carthage-software/mago": "^1.61.0",
     "rector/rector": "^2.2"
@@ -50,7 +50,7 @@
     "test:coverage": "npx wp-env run tests-cli --env-cwd=wp-content/plugins/wp-exceptions -- bash -c 'php vendor/bin/pest --coverage --exclude-group=integration'",
     "test:unit": "npx wp-env run tests-cli --env-cwd=wp-content/plugins/wp-exceptions -- bash -c 'php vendor/bin/pest --colors=always --no-coverage --exclude-group=integration'",
     "test:integration": "npx wp-env run tests-cli --env-cwd=wp-content/plugins/wp-exceptions -- bash -c 'php vendor/bin/pest --colors=always --no-coverage --group=integration'",
-    "test:mutation": "npx wp-env run tests-cli --env-cwd=wp-content/plugins/wp-exceptions -- bash -c 'php vendor/bin/pest --mutate --exclude-group=integration --min=80'",
+    "test:mutation": "npx wp-env run tests-cli --env-cwd=wp-content/plugins/wp-exceptions -- bash -c 'php vendor/bin/pest --mutate --exclude-group=integration --min=90'",
     "test": [
       "@test:lint",
       "@test:unit"

@@ -1,6 +1,6 @@
 #:schema https://mago.carthage.software/1.61.0/schema.json
 version = "1"
-php-version = "8.2"
+php-version = "8.3"
 
 [source]
 workspace = "."
