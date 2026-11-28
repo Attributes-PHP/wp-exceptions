@@ -25,7 +25,8 @@
       "Attributes\\Wp\\Exceptions\\Tests\\": "tests/"
     },
     "files": [
-      "tests/wp-overrides.php"
+      "tests/wp-overrides.php",
+      "tests/function-overrides.php"
     ]
   },
   "require": {

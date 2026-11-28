@@ -74,6 +74,16 @@ test('Convert WP_Error with nested errors into an exception', function () {
 })
     ->group('exception', 'fromWpError');
 
+test('Ignores non-integer status in WP_Error data', function () {
+    $wpError = new WP_Error(400, 'My error message', ['status' => '404']);
+
+    $httpException = HttpException::fromWpError($wpError);
+    expect($httpException->getCode())->toBe(400)
+        ->and($httpException->getMessage())
+        ->toBe('My error message');
+})
+    ->group('exception', 'fromWpError');
+
 // toWpError
 
 test('Convert exception into WP_Error', function () {
