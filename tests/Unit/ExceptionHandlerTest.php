@@ -18,12 +18,23 @@ use Exception;
 use Mockery;
 use WP_Error;
 
+mutates(ExceptionHandler::class);
+
 $previousHandler = fn () => true;
 
-beforeEach(fn () => set_exception_handler($previousHandler));
+beforeEach(function () use ($previousHandler) {
+    $GLOBALS['baseExceptionHandler'] = set_exception_handler($previousHandler);
+});
 
 afterEach(function () {
     Helpers::setProperty(ExceptionHandler::getOrCreate(), 'instance', null);
+
+    // Pop the exception handlers registered during the test, restoring the original one
+    while (set_exception_handler(static fn () => null) !== ($GLOBALS['baseExceptionHandler'] ?? null)) {
+        restore_exception_handler();
+        restore_exception_handler();
+    }
+    restore_exception_handler();
 });
 
 function set(string $name, mixed $value): mixed

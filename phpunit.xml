@@ -3,6 +3,7 @@
 		 xsi:noNamespaceSchemaLocation="./vendor/phpunit/phpunit/phpunit.xsd"
 		 bootstrap="tests/bootstrap.php"
 		 colors="true"
+		 cacheDirectory=".phpunit.cache"
 >
 	<testsuites>
 		<testsuite name="Unit Test Suite">
@@ -16,13 +17,15 @@
 		<server name="DB_PASSWORD" value="password"/>
 		<server name="DB_HOST" value="tests-mysql"/>
 	</php>
-	<coverage processUncoveredFiles="true">
-		<include>
-			<directory suffix=".php">./src</directory>
-		</include>
+	<coverage>
 		<report>
 			<clover outputFile="tests/coverage/clover.xml"/>
 			<html outputDirectory="tests/coverage/html" lowUpperBound="50" highLowerBound="90"/>
 		</report>
 	</coverage>
+	<source>
+		<include>
+			<directory suffix=".php">./src</directory>
+		</include>
+	</source>
 </phpunit>

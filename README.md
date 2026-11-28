@@ -20,7 +20,7 @@
 
 ## Requirements
 
-- PHP 8.1+
+- PHP 8.2+
 - WordPress 6.x
 
 We aim to support versions that haven't reached their end-of-life.

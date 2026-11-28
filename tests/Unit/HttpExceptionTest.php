@@ -14,6 +14,8 @@ use Attributes\Wp\Exceptions\HttpException;
 use Mockery;
 use WP_Error;
 
+mutates(HttpException::class);
+
 // Constructor
 
 test('Creating HTTP exception', function () {
