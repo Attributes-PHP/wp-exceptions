@@ -31,21 +31,26 @@
   "require-dev": {
     "mockery/mockery": "^1.6",
     "brain/monkey": "2.*",
-    "dingo-d/wp-pest": "^1.6",
-    "laravel/pint": "*",
+    "pestphp/pest": "^1.23",
+    "yoast/wp-test-utils": "^1.0",
+    "yoast/phpunit-polyfills": "^1.1.5",
+    "carthage-software/mago": "^1.61.0",
     "rector/rector": "^2.2"
   },
   "prefer-stable": true,
   "scripts": {
-    "lint": "./vendor/bin/pint --config pint.json",
-    "setup:wp:6.0": "rm -rf wp/ && ./vendor/bin/wp-pest setup plugin --plugin-slug fastendpoints --wp-version 6.0.18 --skip-delete --no-interaction",
-    "setup:wp:7.0": "rm -rf wp/ && ./vendor/bin/wp-pest setup plugin --plugin-slug fastendpoints --wp-version 7.0.8 --skip-delete --no-interaction",
-    "setup:wp:7.1": "rm -rf wp/ && ./vendor/bin/wp-pest setup plugin --plugin-slug fastendpoints --wp-version 7.1.4 --skip-delete --no-interaction",
-    "setup:wp:latest": "rm -rf wp/ && ./vendor/bin/wp-pest setup plugin --plugin-slug fastendpoints --skip-delete --no-interaction",
-    "test:lint": "./vendor/bin/pint --test",
-    "test:coverage": "./vendor/bin/pest --coverage --exclude-group=integration",
-    "test:unit": "./vendor/bin/pest --colors=always --exclude-group=integration",
-    "test:integration": "./vendor/bin/pest --colors=always --group=integration",
+    "lint": "./vendor/bin/mago format",
+    "env:start": "npx wp-env start",
+    "env:stop": "npx wp-env stop",
+    "env:destroy": "npx wp-env destroy",
+    "setup:wp:6.0": "WP_ENV_CORE=https://wordpress.org/wordpress-6.0.18.zip npm run env:start -- --update",
+    "setup:wp:7.0": "WP_ENV_CORE=https://wordpress.org/wordpress-7.0.8.zip npm run env:start -- --update",
+    "setup:wp:7.1": "WP_ENV_CORE=https://wordpress.org/wordpress-7.1.4.zip npm run env:start -- --update",
+    "setup:wp:latest": "npm run env:start -- --update",
+    "test:lint": "./vendor/bin/mago format --check",
+    "test:coverage": "npx wp-env run tests-cli --env-cwd=wp-content/plugins/wp-exceptions -- bash -c 'php vendor/bin/pest --coverage --exclude-group=integration'",
+    "test:unit": "npx wp-env run tests-cli --env-cwd=wp-content/plugins/wp-exceptions -- bash -c 'php vendor/bin/pest --colors=always --no-coverage --exclude-group=integration'",
+    "test:integration": "npx wp-env run tests-cli --env-cwd=wp-content/plugins/wp-exceptions -- bash -c 'php vendor/bin/pest --colors=always --no-coverage --group=integration'",
     "test": [
       "@test:lint",
       "@test:unit"
@@ -53,7 +58,6 @@
   },
   "config": {
     "allow-plugins": {
-      "composer/installers": true,
       "pestphp/pest-plugin": true
     }
   }

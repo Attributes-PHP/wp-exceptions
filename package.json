@@ -1,0 +1,14 @@
+{
+    "name": "wp-exceptions",
+    "private": true,
+    "description": "Stop returning WP_Error. Throw exceptions instead",
+    "scripts": {
+        "wp-env": "wp-env",
+        "env:start": "wp-env start",
+        "env:stop": "wp-env stop",
+        "env:destroy": "wp-env destroy"
+    },
+    "devDependencies": {
+        "@wordpress/env": "^12.2.0"
+    }
+}

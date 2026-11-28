@@ -18,8 +18,7 @@ use WP_Error;
 
 test('Creating HTTP exception', function () {
     $httpException = new HttpException(404, 'My custom message', ['data' => true], ['header' => true]);
-    expect($httpException->getCode())
-        ->toBe(404)
+    expect($httpException->getCode())->toBe(404)
         ->and($httpException->getMessage())
         ->toBe('My custom message')
         ->and($httpException->getData())
@@ -45,8 +44,7 @@ test('Convert WP_Error into an exception', function (mixed $code, mixed $message
         ->andReturn($data);
 
     $httpException = HttpException::fromWpError($mockError);
-    expect($httpException->getCode())
-        ->toBe(is_int($code) ? $code : 500)
+    expect($httpException->getCode())->toBe(is_int($code) ? $code : 500)
         ->and($httpException->getMessage())
         ->toBe($message)
         ->and($httpException->getData())
@@ -54,11 +52,10 @@ test('Convert WP_Error into an exception', function (mixed $code, mixed $message
         ->and($httpException->getHeaders())
         ->toBeArray()
         ->toBeEmpty();
-})
-    ->with([
-        ['edit_users', 'Unable to edit user', 'My data'],
-        [400, 'Unable to edit user', 'My data'],
-    ])
+})->with([
+    ['edit_users', 'Unable to edit user', 'My data'],
+    [400,          'Unable to edit user', 'My data'],
+])
     ->group('exception', 'fromWpError');
 
 test('Convert WP_Error with nested errors into an exception', function () {
@@ -67,8 +64,7 @@ test('Convert WP_Error with nested errors into an exception', function () {
     $wpError->add(405, 'message 3', 'data 3');
 
     $httpException = HttpException::fromWpError($wpError);
-    expect($httpException->getCode())
-        ->toBe(400)
+    expect($httpException->getCode())->toBe(400)
         ->and($httpException->getMessage())
         ->toBe('message 1')
         ->and($httpException->getData())
@@ -81,8 +77,7 @@ test('Convert WP_Error with nested errors into an exception', function () {
 test('Convert exception into WP_Error', function () {
     $httpException = new HttpException(404, 'My error message', ['data' => true]);
     $wpError = $httpException->toWpError();
-    expect($wpError)
-        ->toBeInstanceOf(WP_Error::class)
+    expect($wpError)->toBeInstanceOf(WP_Error::class)
         ->and($wpError->get_error_code())
         ->toBe(404)
         ->and($wpError->get_error_data())
@@ -92,14 +87,17 @@ test('Convert exception into WP_Error', function () {
 })
     ->group('exception', 'toWpError');
 
-test('Create exception from WP_Error and convert it back to WP_Error', function (string|int $code, string $message, string|array $data) {
+test('Create exception from WP_Error and convert it back to WP_Error', function (
+    string|int $code,
+    string $message,
+    string|array $data,
+) {
     $originalWpError = new WP_Error($code, $message, $data);
     $httpException = HttpException::fromWpError($originalWpError);
     $wpError = $httpException->toWpError();
     expect($wpError)->toBe($originalWpError);
-})
-    ->with([
-        ['edit_users', 'Unable to edit user', 'My data'],
-        [404, 'My error message', ['data' => true]],
-    ])
+})->with([
+    ['edit_users', 'Unable to edit user', 'My data'],
+    [404, 'My error message', ['data' => true]],
+])
     ->group('exception', 'toWpError');

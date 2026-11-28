@@ -30,13 +30,23 @@ jobs:
         with:
           php-version: ${{ matrix.php }}
           tools: composer:v2
-          coverage: pcov
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install JS dependencies
+        run: npm ci
 
       - name: Install PHP dependencies
         run: composer update --prefer-stable --no-interaction --no-progress --ansi
 
-      - name: Setup WordPress
+      - name: Setup WordPress test environment
         run: composer run-script setup:wp:${{ matrix.wp_version }}
+
+      - name: Enable coverage driver
+        run: npx wp-env start --xdebug=coverage
 
       - name: Code coverage
         run: composer run-script test:coverage
