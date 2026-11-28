@@ -23,7 +23,10 @@
   "autoload-dev": {
     "psr-4": {
       "Attributes\\Wp\\Exceptions\\Tests\\": "tests/"
-    }
+    },
+    "files": [
+      "tests/wp-overrides.php"
+    ]
   },
   "require": {
     "php": "^8.3"
@@ -47,10 +50,10 @@
     "setup:wp:7.1": "WP_ENV_CORE=https://wordpress.org/wordpress-7.1.4.zip npm run env:start -- --update",
     "setup:wp:latest": "npm run env:start -- --update",
     "test:lint": "./vendor/bin/mago format --check",
-    "test:coverage": "npx wp-env run tests-cli --env-cwd=wp-content/plugins/wp-exceptions -- bash -c 'php vendor/bin/pest --coverage --exclude-group=integration'",
-    "test:unit": "npx wp-env run tests-cli --env-cwd=wp-content/plugins/wp-exceptions -- bash -c 'php vendor/bin/pest --colors=always --no-coverage --exclude-group=integration'",
-    "test:integration": "npx wp-env run tests-cli --env-cwd=wp-content/plugins/wp-exceptions -- bash -c 'php vendor/bin/pest --colors=always --no-coverage --group=integration'",
-    "test:mutation": "npx wp-env run tests-cli --env-cwd=wp-content/plugins/wp-exceptions -- bash -c 'php vendor/bin/pest --mutate --exclude-group=integration --min=90'",
+    "test:coverage": "./vendor/bin/pest --coverage --exclude-group=integration",
+    "test:unit": "./vendor/bin/pest --colors=always --no-coverage --exclude-group=integration",
+    "test:integration": "npx wp-env run --env-cwd=wp-content/plugins/wp-exceptions wordpress php vendor/bin/pest --colors=always --no-coverage --group=integration",
+    "test:mutation": "./vendor/bin/pest --mutate --exclude-group=integration --min=90",
     "test": [
       "@test:lint",
       "@test:unit"
