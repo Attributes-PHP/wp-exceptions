@@ -61,8 +61,7 @@ if (! function_exists('get_exception_handler')) {
 
 test('Creates/retrieves an instance of an exception handler', function () {
     $exceptionHandler = ExceptionHandler::getOrCreate();
-    expect($exceptionHandler)
-        ->toBeInstanceOf(ExceptionHandler::class)
+    expect($exceptionHandler)->toBeInstanceOf(ExceptionHandler::class)
         ->and(ExceptionHandler::getOrCreate())
         ->toBe($exceptionHandler);
 })->group('exception', 'handler', 'getOrCreate');
@@ -71,13 +70,19 @@ test('Creates/retrieves an instance of an exception handler', function () {
 
 test('Registers exception handler', function () use ($previousHandler) {
     $exceptionHandler = ExceptionHandler::register();
-    expect($exceptionHandler)
-        ->toBeInstanceOf(ExceptionHandler::class)
-        ->and(get('isRegistered'))->toBeTrue()
-        ->and(get('reservedMemory'))->toBeString()
-        ->and(get('previousHandler'))->toBe($previousHandler)
-        ->and(get('onExceptionHandlers'))->toBeArray()->not->toBeEmpty()
-        ->and(get_exception_handler())->toBe($exceptionHandler);
+    expect($exceptionHandler)->toBeInstanceOf(ExceptionHandler::class)
+        ->and(get('isRegistered'))
+        ->toBeTrue()
+        ->and(get('reservedMemory'))
+        ->toBeString()
+        ->and(get('previousHandler'))
+        ->toBe($previousHandler)
+        ->and(get('onExceptionHandlers'))
+        ->toBeArray()
+        ->not
+        ->toBeEmpty()
+        ->and(get_exception_handler())
+        ->toBe($exceptionHandler);
 })
     ->group('exception', 'handler', 'register');
 
@@ -86,10 +91,13 @@ test('Forces registration', function () use ($previousHandler) {
     Helpers::setProperty($originalExceptionHandler, 'reservedMemory', 'Hello world');
 
     $exceptionHandler = ExceptionHandler::register(force: true);
-    expect($exceptionHandler)
-        ->toBe($originalExceptionHandler)
-        ->and(get('reservedMemory'))->toBeString()->not->toBe('Hello world')
-        ->and(get('previousHandler'))->toBe($previousHandler);
+    expect($exceptionHandler)->toBe($originalExceptionHandler)
+        ->and(get('reservedMemory'))
+        ->toBeString()
+        ->not
+        ->toBe('Hello world')
+        ->and(get('previousHandler'))
+        ->toBe($previousHandler);
 })
     ->group('exception', 'handler', 'register', 'hey');
 
@@ -106,8 +114,7 @@ test('Already registered', function () {
 test('Default handler added', function () {
     $exceptionHandler = ExceptionHandler::register();
     $onExceptionHandlers = get('onExceptionHandlers');
-    expect($onExceptionHandlers)
-        ->toBeArray()
+    expect($onExceptionHandlers)->toBeArray()
         ->toHaveCount(1)
         ->toHaveKey(HttpException::class)
         ->and($onExceptionHandlers[HttpException::class])
@@ -136,11 +143,11 @@ test('Adds new handler', function () {
     $handler = fn () => true;
     $exceptionHandler->onException(Exception::class, $handler);
     $onExceptionHandlers = get('onExceptionHandlers');
-    expect($onExceptionHandlers)
-        ->toBeArray()
+    expect($onExceptionHandlers)->toBeArray()
         ->toHaveCount(2)
         ->toHaveKeys([Exception::class, HttpException::class])
-        ->and($onExceptionHandlers[Exception::class])->toBe($handler);
+        ->and($onExceptionHandlers[Exception::class])
+        ->toBe($handler);
 })
     ->group('exception', 'handler', 'onException');
 
@@ -161,6 +168,7 @@ test('Retrieves broad exception handler', function () {
     $exceptionHandler->onException(Exception::class, $handler);
 
     class CustomException extends Exception {}
+
     $retrievedHandler = invoke('getExceptionHandler', new CustomException);
     expect($retrievedHandler)->toBe($handler);
 })
@@ -186,8 +194,7 @@ test('Invokes custom handler', function () {
         ->andReturn(fn ($ex) => throw new Exception('Working'));
 
     call_user_func($exceptionHandler, $ex);
-})
-    ->throws(Exception::class, 'Working')
+})->throws(Exception::class, 'Working')
     ->group('exception', 'handler', '__invoke');
 
 test('Invokes previous exception handler', function () {
@@ -195,8 +202,7 @@ test('Invokes previous exception handler', function () {
     set('previousHandler', fn ($ex) => throw new Exception('Working'));
     $ex = new Exception('Ignore message');
     call_user_func($exceptionHandler, $ex);
-})
-    ->throws(Exception::class, 'Working')
+})->throws(Exception::class, 'Working')
     ->group('exception', 'handler', '__invoke');
 
 test('No handler to invoke', function () {
@@ -204,8 +210,7 @@ test('No handler to invoke', function () {
     set('previousHandler', null);
     $ex = new Exception('Working');
     call_user_func($exceptionHandler, $ex);
-})
-    ->throws(Exception::class, 'Working')
+})->throws(Exception::class, 'Working')
     ->group('exception', 'handler', '__invoke');
 
 test('Custom invoker', function () {
@@ -213,19 +218,21 @@ test('Custom invoker', function () {
     $exceptionHandler->setInvoker(fn ($handler, $ex) => throw new Exception('Working'));
     $ex = new HttpException(500, 'Ignore message');
     call_user_func($exceptionHandler, $ex);
-})
-    ->throws(Exception::class, 'Working')
+})->throws(Exception::class, 'Working')
     ->group('exception', 'handler', '__invoke');
 
 // handleHttpException
 
 test('Handles HTTP exceptions', function () {
-    Functions\expect('wp_die')->once()->andReturnUsing(fn ($wpError) => expect($wpError)
-        ->toBeInstanceOf(WP_Error::class)
-        ->and($wpError->get_error_code())->toBe(501)
-        ->and($wpError->get_error_message())->toBe('My custom error message')
-        ->and($wpError->get_error_data())->toMatchArray(['custom' => true, 'status' => 501])
-    );
+    Functions\expect('wp_die')->once()->andReturnUsing(fn ($wpError) => expect($wpError)->toBeInstanceOf(
+        WP_Error::class,
+    )
+        ->and($wpError->get_error_code())
+        ->toBe(501)
+        ->and($wpError->get_error_message())
+        ->toBe('My custom error message')
+        ->and($wpError->get_error_data())
+        ->toMatchArray(['custom' => true, 'status' => 501]));
     $exceptionHandler = ExceptionHandler::register();
     $ex = new HttpException(501, 'My custom error message', data: ['custom' => true], headers: ['key' => 'value']);
     call_user_func($exceptionHandler, $ex);
