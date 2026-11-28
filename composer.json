@@ -32,7 +32,6 @@
     "mockery/mockery": "^1.6",
     "brain/monkey": "2.*",
     "pestphp/pest": "^3.0",
-    "pestphp/pest-plugin-mutate": "^3.0",
     "yoast/phpunit-polyfills": "^1.1.5 || ^4.0",
     "carthage-software/mago": "^1.61.0",
     "rector/rector": "^2.2"
