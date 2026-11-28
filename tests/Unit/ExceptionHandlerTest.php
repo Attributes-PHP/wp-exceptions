@@ -24,6 +24,7 @@ $previousHandler = fn () => true;
 
 beforeEach(function () use ($previousHandler) {
     $GLOBALS['baseExceptionHandler'] = set_exception_handler($previousHandler);
+    $GLOBALS['wp_exceptions_test_headers'] = [];
 });
 
 afterEach(function () {
@@ -85,7 +86,7 @@ test('Registers exception handler', function () use ($previousHandler) {
         ->and(get('isRegistered'))
         ->toBeTrue()
         ->and(get('reservedMemory'))
-        ->toBeString()
+        ->toBe(str_repeat('x', 32768))
         ->and(get('previousHandler'))
         ->toBe($previousHandler)
         ->and(get('onExceptionHandlers'))
@@ -114,9 +115,14 @@ test('Forces registration', function () use ($previousHandler) {
 
 test('Already registered', function () {
     $exceptionHandler = ExceptionHandler::register();
+    Helpers::setProperty($exceptionHandler, 'reservedMemory', 'sentinel');
 
     ExceptionHandler::register();
-    expect(get('previousHandler'))->not->toBe($exceptionHandler);
+    expect(get('previousHandler'))
+        ->not
+        ->toBe($exceptionHandler)
+        ->and(get('reservedMemory'))
+        ->toBe('sentinel');
 })
     ->group('exception', 'handler', 'register');
 
@@ -247,5 +253,17 @@ test('Handles HTTP exceptions', function () {
     $exceptionHandler = ExceptionHandler::register();
     $ex = new HttpException(501, 'My custom error message', data: ['custom' => true], headers: ['key' => 'value']);
     call_user_func($exceptionHandler, $ex);
+    expect($GLOBALS['wp_exceptions_test_headers'])->toBe(['key: value']);
+})
+    ->group('exception', 'handler', 'handleHttpException');
+
+test('Skips headers when admin_head already fired', function () {
+    Functions\when('did_action')->justReturn(1);
+    Functions\expect('wp_die')->once();
+
+    $exceptionHandler = ExceptionHandler::register();
+    $ex = new HttpException(501, 'My custom error message', headers: ['key' => 'value']);
+    call_user_func($exceptionHandler, $ex);
+    expect($GLOBALS['wp_exceptions_test_headers'])->toBe([]);
 })
     ->group('exception', 'handler', 'handleHttpException');

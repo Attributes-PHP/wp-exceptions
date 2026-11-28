@@ -21,7 +21,6 @@ class Helpers
         $className = get_class($class);
         $reflection = new ReflectionClass($className);
         $method = $reflection->getMethod($methodName);
-        $method->setAccessible(true);
 
         return $method->invokeArgs($class, $args);
     }
@@ -38,7 +37,6 @@ class Helpers
         $className = get_class($class);
         $reflection = new ReflectionClass($className);
         $property = $reflection->getProperty($propertyName);
-        $property->setAccessible(true);
 
         return $property->getValue($class);
     }
@@ -55,7 +53,6 @@ class Helpers
         $className = get_class($class);
         $reflection = new ReflectionClass($className);
         $property = $reflection->getProperty($propertyName);
-        $property->setAccessible(true);
         $property->setValue($class, $propertyValue);
     }
 
