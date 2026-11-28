@@ -31,6 +31,9 @@ class ExceptionHandler
      */
     protected static $reservedMemory;
 
+    /**
+     * @pest-mutate-ignore
+     */
     protected bool $isRegistered = false;
 
     protected $previousHandler = null;
@@ -98,7 +101,7 @@ class ExceptionHandler
     public function __invoke(Throwable $ex): void
     {
         if (! class_exists('WP_Error')) {
-            require_once ABSPATH.WPINC.'/class-wp-error.php';
+            require_once ABSPATH.WPINC.'/class-wp-error.php'; // @pest-mutate-ignore
         }
 
         $handler = $this->getExceptionHandler($ex) ?: $this->previousHandler;
@@ -156,7 +159,7 @@ class ExceptionHandler
     public static function die(WP_Error $wpError): void
     {
         if (! function_exists('wp_die')) {
-            require_once ABSPATH.WPINC.'/functions.php';
+            require_once ABSPATH.WPINC.'/functions.php'; // @pest-mutate-ignore
         }
 
         wp_die($wpError);

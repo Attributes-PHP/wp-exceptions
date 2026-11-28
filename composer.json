@@ -50,7 +50,7 @@
     "test:coverage": "npx wp-env run tests-cli --env-cwd=wp-content/plugins/wp-exceptions -- bash -c 'php vendor/bin/pest --coverage --exclude-group=integration'",
     "test:unit": "npx wp-env run tests-cli --env-cwd=wp-content/plugins/wp-exceptions -- bash -c 'php vendor/bin/pest --colors=always --no-coverage --exclude-group=integration'",
     "test:integration": "npx wp-env run tests-cli --env-cwd=wp-content/plugins/wp-exceptions -- bash -c 'php vendor/bin/pest --colors=always --no-coverage --group=integration'",
-    "test:mutation": "npx wp-env run tests-cli --env-cwd=wp-content/plugins/wp-exceptions -- bash -c 'php vendor/bin/pest --mutate --exclude-group=integration --min=80'",
+    "test:mutation": "npx wp-env run tests-cli --env-cwd=wp-content/plugins/wp-exceptions -- bash -c 'php vendor/bin/pest --mutate --exclude-group=integration --min=90'",
     "test": [
       "@test:lint",
       "@test:unit"
