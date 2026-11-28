@@ -16,14 +16,14 @@ jobs:
     strategy:
       fail-fast: true
       matrix:
-        php: [ '8.1', '8.5' ]
+        php: [ '8.2', '8.5' ]
         wp_version: [ 'latest' ]
 
     name: PHP ${{ matrix.php }}
 
     steps:
     - name: Checkout
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
 
     - name: Setup PHP
       uses: shivammathur/setup-php@v2
@@ -32,7 +32,7 @@ jobs:
         tools: composer:v2
 
     - name: Setup Node.js
-      uses: actions/setup-node@v4
+      uses: actions/setup-node@v7
       with:
         node-version: '22'
 
@@ -47,3 +47,9 @@ jobs:
 
     - name: Run test suite
       run: composer run-script test
+
+    - name: Enable coverage driver
+      run: npx wp-env start --xdebug=coverage
+
+    - name: Run mutation tests
+      run: composer run-script test:mutation
