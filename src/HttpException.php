@@ -19,7 +19,7 @@ use WP_Http;
 /**
  * Exception used to stop WordPress execution which mimics when a WP_Error is returned
  */
-class HttpException extends Exception
+readonly class HttpException extends Exception
 {
     /**
      * Holds the HTTP status error code to be thrown
@@ -36,13 +36,14 @@ class HttpException extends Exception
      */
     protected array $headers;
 
-    protected ?WP_Error $wpError = null;
+    protected ?WP_Error $wpError;
 
     /**
      * @param  int  $status  HTTP status code to be sent
      * @param  string  $message  Short description
      * @param  array<string,mixed>  $data  Additional data to be sent
      * @param  array<string,mixed>  $headers  Headers to be sent
+     * @param  WP_Error|null  $wpError  The WP_Error this exception was created from, if any
      */
     public function __construct(
         int $status = WP_Http::INTERNAL_SERVER_ERROR,
@@ -50,12 +51,12 @@ class HttpException extends Exception
         array $data = [],
         array $headers = [],
         ?Throwable $previous = null,
+        ?WP_Error $wpError = null,
     ) {
         $this->status = $status;
-        $this->data = $data;
-        $this->data['status'] = $this->status;
-
+        $this->data = [...$data, 'status' => $status];
         $this->headers = $headers;
+        $this->wpError = $wpError;
         parent::__construct($message, $this->status, $previous);
     }
 
@@ -74,14 +75,12 @@ class HttpException extends Exception
         $status = isset($data['status']) && is_int($data['status']) ? $data['status'] : $error->get_error_code();
         $status = is_int($status) ? $status : $defaultStatus;
 
-        $httpException = new HttpException(
+        return new HttpException(
             $status,
             $error->get_error_message(),
             $data,
+            wpError: $error,
         );
-        $httpException->wpError = $error;
-
-        return $httpException;
     }
 
     /**
@@ -89,9 +88,7 @@ class HttpException extends Exception
      */
     public function toWpError(): WP_Error
     {
-        $this->wpError = $this->wpError ?: new WP_Error($this->status, $this->message, $this->data);
-
-        return $this->wpError;
+        return $this->wpError ?? new WP_Error($this->status, $this->message, $this->data);
     }
 
     public function getStatus(): int

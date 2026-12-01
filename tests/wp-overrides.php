@@ -14,13 +14,13 @@ if (getenv('WP_TESTS_DIR')) {
 if (! class_exists('WP_Http')) {
     class WP_Http
     {
-        const FORBIDDEN = 403;
+        public const int FORBIDDEN = 403;
 
-        const NOT_FOUND = 404;
+        public const int NOT_FOUND = 404;
 
-        const UNPROCESSABLE_ENTITY = 422;
+        public const int UNPROCESSABLE_ENTITY = 422;
 
-        const INTERNAL_SERVER_ERROR = 500;
+        public const int INTERNAL_SERVER_ERROR = 500;
     }
 }
 
