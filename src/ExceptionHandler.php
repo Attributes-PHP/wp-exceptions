@@ -26,17 +26,15 @@ class ExceptionHandler
 
     /**
      * Reserves memory so that errors can be displayed properly on memory exhaustion e.g. out-of-memory errors.
-     *
-     * @var string|null
      */
-    protected static $reservedMemory;
+    protected static ?string $reservedMemory;
 
     /**
      * @pest-mutate-ignore
      */
     protected bool $isRegistered = false;
 
-    protected $previousHandler = null;
+    protected ?callable $previousHandler = null;
 
     /**
      * Set of functions used to handle exceptions
@@ -48,7 +46,7 @@ class ExceptionHandler
     /**
      * If set, it's used to call the exception handlers. Otherwise, the handlers will be called directly.
      */
-    protected $invoker = null;
+    protected ?callable $invoker = null;
 
     /**
      * Registers the exception handler
